@@ -49,3 +49,83 @@ autocmd("VimResized", {
     vim.api.nvim_set_current_tabpage(tab)
   end,
 })
+
+-- Keep these mappings with the Kitty state that controls when they receive keys.
+if vim.env.KITTY_WINDOW_ID then
+  local directions = { h = "left", j = "down", k = "up", l = "right" }
+
+  local function in_editor_split()
+    return vim.api.nvim_win_get_config(0).relative == "" and vim.fn.getcmdwintype() == ""
+  end
+
+  for key, direction in pairs(directions) do
+    local lhs = "<C-" .. key .. ">"
+    vim.keymap.set("n", lhs, function()
+      if in_editor_split() then
+        return "<Cmd>wincmd " .. key .. "<CR>"
+      end
+      return lhs
+    end, { expr = true, desc = "Focus split " .. direction })
+  end
+
+  -- Kitty reads this terminal user variable to decide which keys to pass through.
+  local function publish_keys(keys)
+    local sequence = "\27]1337;SetUserVar=nvim_split_keys"
+    if keys ~= "" then
+      sequence = sequence .. "=" .. vim.base64.encode(keys)
+    end
+    vim.api.nvim_ui_send(sequence .. "\7")
+  end
+
+  local active = true
+  local function refresh()
+    if not active then
+      return
+    end
+    -- Pass keys through to editing modes, the command line, and floating pickers.
+    if vim.api.nvim_get_mode().mode ~= "n" or not in_editor_split() then
+      publish_keys("hjkl")
+      return
+    end
+
+    local current = vim.fn.winnr()
+    local keys = {}
+    for key in pairs(directions) do
+      local neighbor = vim.fn.winnr(key)
+      if neighbor > 0 and neighbor ~= current then
+        keys[#keys + 1] = key
+      end
+    end
+    publish_keys(table.concat(keys))
+  end
+
+  local group = augroup("kitty_navigation", { clear = true })
+  autocmd(
+    { "VimEnter", "UIEnter", "WinNew", "WinEnter", "TabEnter", "WinResized", "ModeChanged", "CmdwinEnter" },
+    { group = group, callback = refresh }
+  )
+
+  -- These events run before the window is removed.
+  autocmd({ "WinClosed", "CmdwinLeave" }, {
+    group = group,
+    callback = function()
+      vim.schedule(refresh)
+    end,
+  })
+
+  autocmd({ "VimLeavePre", "VimSuspend" }, {
+    group = group,
+    callback = function()
+      active = false
+      publish_keys("")
+    end,
+  })
+
+  autocmd("VimResume", {
+    group = group,
+    callback = function()
+      active = true
+      refresh()
+    end,
+  })
+end

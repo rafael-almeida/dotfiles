@@ -7,6 +7,9 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" }, -- Add file type icons to directory listings.
     opts = {
       keymaps = {
+        -- Let Kitty and Neovim use Ctrl-h/l for split navigation.
+        ["<C-h>"] = vim.env.KITTY_WINDOW_ID and false,
+        ["<C-l>"] = vim.env.KITTY_WINDOW_ID and false,
         ["<C-x>"] = { "actions.select", opts = { horizontal = true }, desc = "Open in a horizontal split" },
         ["gR"] = { "actions.refresh", desc = "Refresh directory" },
       },
