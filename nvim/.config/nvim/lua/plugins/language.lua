@@ -1,4 +1,122 @@
 return {
+  -- Install and manage language servers, formatters, and other development tools from Neovim.
+  {
+    "mason-org/mason.nvim",
+    -- Tool installation must also work before opening a file loads the LSP dependencies.
+    cmd = {
+      "Mason",
+      "MasonInstall",
+      "MasonUninstall",
+      "MasonUninstallAll",
+      "MasonUpdate",
+      "MasonLog",
+    },
+    opts = {
+      ui = {
+        icons = {
+          package_installed = "✓",
+          package_pending = "➜",
+          package_uninstalled = "✗",
+        },
+      },
+    },
+  },
+
+  -- Suggest completions as you type, using language servers, file paths, and reusable code snippets.
+  {
+    "saghen/blink.cmp",
+    event = { "InsertEnter", "CmdlineEnter" },
+    dependencies = { "rafamadriz/friendly-snippets" }, -- Supply ready-made snippets for common languages.
+    version = "1.*",
+    opts = {
+      -- Use Tab to accept completions and move through snippet placeholders.
+      keymap = { preset = "super-tab" },
+
+      sources = {
+        default = { "lsp", "path", "snippets" },
+      },
+
+      -- Avoid downloading or compiling an additional native binary.
+      fuzzy = { implementation = "lua" },
+    },
+  },
+
+  -- Connect language servers to provide diagnostics, code navigation, hover information, and code actions.
+  {
+    "neovim/nvim-lspconfig",
+    event = { "BufReadPre", "BufNewFile" },
+    dependencies = {
+      "mason-org/mason.nvim", -- Make Mason-installed server executables discoverable.
+      "saghen/blink.cmp",     -- Load before the server capability handshake.
+      "folke/snacks.nvim",    -- Provide the pickers used by the LSP navigation mappings.
+    },
+    config = function()
+      -- Advertise Blink's features to all servers so they can return snippet completions.
+      vim.lsp.config("*", {
+        capabilities = require("blink.cmp").get_lsp_capabilities(),
+      })
+
+      local servers = {
+        lua_ls = {},
+        basedpyright = {
+          settings = {
+            basedpyright = {
+              disableOrganizeImports = true, -- Let Ruff handle imports without competing code actions.
+              analysis = {
+                typeCheckingMode = "standard",
+              },
+            },
+          },
+        },
+        ruff = {},
+        gopls = {},
+        clangd = {},
+        jsonls = {},
+        yamlls = {},
+        ts_ls = {},
+        biome = {},
+        tailwindcss = {},
+        bashls = {},
+      }
+
+      for server, config in pairs(servers) do
+        vim.lsp.config(server, config)
+        vim.lsp.enable(server)
+      end
+
+      -- Define these mappings only in buffers where a language server has attached.
+      vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("lsp_attach", { clear = true }),
+        callback = function(args)
+          local buf = args.buf
+
+          local client = vim.lsp.get_client_by_id(args.data.client_id)
+
+          if client and client.name == "ruff" then
+            -- Avoid competing hover responses; Basedpyright supplies Python type information.
+            client.server_capabilities.hoverProvider = false
+          end
+
+          vim.keymap.set("n", "gd", function()
+            Snacks.picker.lsp_definitions()
+          end, { buffer = buf, desc = "Go to definition" })
+          vim.keymap.set("n", "grr", function()
+            Snacks.picker.lsp_references()
+          end, { buffer = buf, desc = "Find references" })
+          vim.keymap.set("n", "gI", function()
+            Snacks.picker.lsp_implementations()
+          end, { buffer = buf, desc = "Find implementations" })
+          vim.keymap.set(
+            "n",
+            "<leader>e",
+            vim.diagnostic.open_float,
+            { buffer = buf, desc = "Show diagnostics" }
+          )
+        end,
+      })
+    end,
+  },
+
   -- Highlight code based on its structure and provide syntax information for other editing tools.
   {
     "nvim-treesitter/nvim-treesitter",
