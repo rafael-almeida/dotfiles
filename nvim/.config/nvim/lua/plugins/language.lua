@@ -117,6 +117,35 @@ return {
     end,
   },
 
+  -- Keep diagnostics, references, symbols, and quickfix results visible in a separate window.
+  -- November 2026: No commits since October 2025; watch for maintenance updates.
+  {
+    "folke/trouble.nvim",
+    branch = "main",                                  -- The latest release lacks Neovim 0.12 highlighting fixes; the lockfile pins this revision.
+    cmd = "Trouble",
+    dependencies = { "nvim-tree/nvim-web-devicons" }, -- Show file type icons in result lists.
+    opts = {},
+    keys = {
+      {
+        "<leader>xx",
+        "<cmd>Trouble diagnostics toggle filter.buf=0<cr>",
+        desc = "Toggle buffer diagnostics",
+      },
+      { "<leader>XX", "<cmd>Trouble diagnostics toggle<cr>", desc = "Toggle project diagnostics" },
+      {
+        "<leader>xr",
+        "<cmd>Trouble lsp_references toggle focus=true<cr>",
+        desc = "Toggle reference list",
+      },
+      { "<leader>xq", "<cmd>Trouble qflist toggle<cr>",      desc = "Toggle quickfix list" },
+      {
+        "<leader>cs",
+        "<cmd>Trouble symbols toggle focus=false<cr>",
+        desc = "Toggle document symbols",
+      },
+    },
+  },
+
   -- Highlight code based on its structure and provide syntax information for other editing tools.
   {
     "nvim-treesitter/nvim-treesitter",

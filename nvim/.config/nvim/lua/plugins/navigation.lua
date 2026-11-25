@@ -107,4 +107,85 @@ return {
       },
     },
   },
+
+  -- Read definitions, declarations, implementations, and references in floating windows without leaving the current file.
+  -- November 2026 trial: See whether code previews make navigation easier.
+  {
+    "rmagatti/goto-preview",
+    branch = "main", -- Current LSP fixes are newer than the latest tag; the lockfile pins this revision.
+    dependencies = {
+      -- November 2026: Logger has no commits since March 2025; watch for maintenance updates.
+      "rmagatti/logger.nvim", -- Provide the logging utility recommended by upstream.
+      "folke/snacks.nvim",    -- Choose references through the existing vim.ui.select picker.
+    },
+    opts = {
+      -- vim.ui.select waits for Snacks to close before opening the preview, keeping window cleanup reliable.
+      references = { provider = "default" },
+    },
+    keys = {
+      {
+        "gpd",
+        function()
+          require("goto-preview").goto_preview_definition()
+        end,
+        desc = "Preview definition",
+      },
+      {
+        "gpt",
+        function()
+          require("goto-preview").goto_preview_type_definition()
+        end,
+        desc = "Preview type definition",
+      },
+      {
+        "gpi",
+        function()
+          require("goto-preview").goto_preview_implementation()
+        end,
+        desc = "Preview implementation",
+      },
+      {
+        "gpD",
+        function()
+          require("goto-preview").goto_preview_declaration()
+        end,
+        desc = "Preview declaration",
+      },
+      {
+        "gpr",
+        function()
+          require("goto-preview").goto_preview_references()
+        end,
+        desc = "Preview references",
+      },
+      {
+        "gP",
+        function()
+          require("goto-preview").close_all_win()
+        end,
+        desc = "Close preview windows",
+      },
+    },
+  },
+
+  -- Explore callers, callees, supertypes, and subtypes in an expandable tree with code previews.
+  -- Each hierarchy requires support from the attached language server.
+  {
+    "retran/meow.yarn.nvim",
+    version = "0.1.*",
+    main = "meow.yarn", -- The Lua module lives under meow/yarn rather than the repository name.
+    cmd = "MeowYarn",
+    dependencies = {
+      { "MunifTanjim/nui.nvim", version = "0.4.*" }, -- Build the hierarchy and preview windows.
+      "folke/trouble.nvim",                          -- Display hierarchy selections in Trouble instead of the quickfix window.
+    },
+    opts = {},
+    keys = {
+      { "<leader>hc", "<cmd>MeowYarn call callers<cr>", desc = "Explore callers" },
+      { "<leader>hC", "<cmd>MeowYarn call callees<cr>", desc = "Explore callees" },
+      { "<leader>ht", "<cmd>MeowYarn type super<cr>",   desc = "Explore supertypes" },
+      { "<leader>hT", "<cmd>MeowYarn type sub<cr>",     desc = "Explore subtypes" },
+      { "<leader>hl", "<cmd>MeowYarn last<cr>",         desc = "Reopen last hierarchy" },
+    },
+  },
 }
