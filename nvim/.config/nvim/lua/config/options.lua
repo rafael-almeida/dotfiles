@@ -35,6 +35,9 @@ opt.clipboard = ""
 opt.mouse = "a"
 opt.undofile = true
 
+-- Restore project buffers, layouts, folds, and local options without saving global settings or mappings.
+opt.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
+
 -- Timing (milliseconds)
 opt.updatetime = 250 -- Idle delay for CursorHold events and swapfile writes.
 opt.timeoutlen = 300 -- Wait for the rest of a mapped key sequence.
