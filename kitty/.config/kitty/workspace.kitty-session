@@ -1,0 +1,13 @@
+# Neovim and the terminal on the left, with full-height Codex on the right.
+# Requires the checkout at the path below and sbx on PATH to start Codex.
+new_tab
+layout splits
+cd ~/development/dotfiles/
+
+launch --hold --var=workspace_editor=1 nvim .
+launch --hold --location=vsplit --bias=35 sbx run codex
+
+# Split below Neovim so the terminal can zoom independently.
+focus_matching_window var:workspace_editor=1
+launch --hold --location=hsplit --bias=15
+focus_matching_window var:workspace_editor=1
