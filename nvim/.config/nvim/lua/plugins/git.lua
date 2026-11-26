@@ -18,7 +18,98 @@ return {
     build = "./build.sh", -- Compile the diff engine locally instead of downloading its prebuilt binary.
     cmd = "CodeDiff",
     dependencies = { "nvim-tree/nvim-web-devicons" }, -- Show file type icons in the changed-file explorer.
-    opts = {},
+    opts = {
+      explorer = {
+        position = "left",
+        width = 20,
+        initial_focus = "explorer",
+      },
+    },
+    config = function(_, opts)
+      require("codediff").setup(opts)
+
+      local group = vim.api.nvim_create_augroup("codediff_config", { clear = true })
+
+      -- Ignore Shift-H and Shift-L in the CodeDiff explorer to prevent
+      -- accidently replacing it with an open file.
+      vim.api.nvim_create_autocmd("FileType", {
+        group = group,
+        pattern = "codediff-explorer",
+        callback = function(event)
+          vim.keymap.set(
+            "n",
+            "H",
+            "<Nop>",
+            { buffer = event.buf, desc = "Ignore Shift-H in CodeDiff explorer" }
+          )
+          vim.keymap.set(
+            "n",
+            "L",
+            "<Nop>",
+            { buffer = event.buf, desc = "Ignore Shift-L in CodeDiff explorer" }
+          )
+        end,
+      })
+
+      -- Bufferline can appear/disappear as CodeDiff previews files.
+      -- Hide the tabline while a diff is active to prevent resizing.
+
+      local diff_tabs = {}
+      -- showtabline is global. Save it so editor tabs regain their previous tabline
+      -- visibility when you switch away from a diff or close it.
+      local saved_showtabline
+      local function hide_tabline(refresh_saved_value)
+        if diff_tabs[vim.api.nvim_get_current_tabpage()] then
+          if saved_showtabline == nil or refresh_saved_value then
+            saved_showtabline = vim.o.showtabline
+          end
+          vim.o.showtabline = 0
+        end
+      end
+      local function restore_tabline()
+        if saved_showtabline ~= nil then
+          vim.o.showtabline = saved_showtabline
+          saved_showtabline = nil
+        end
+      end
+
+      vim.api.nvim_create_autocmd("User", {
+        group = group,
+        pattern = "CodeDiffOpen",
+        callback = function(event)
+          diff_tabs[event.data.tabpage] = true
+          hide_tabline()
+        end,
+      })
+      vim.api.nvim_create_autocmd("User", {
+        group = group,
+        pattern = "CodeDiffClose",
+        callback = function(event)
+          diff_tabs[event.data.tabpage] = nil
+          if event.data.tabpage == vim.api.nvim_get_current_tabpage() then
+            restore_tabline()
+          end
+        end,
+      })
+      vim.api.nvim_create_autocmd("User", {
+        group = group,
+        pattern = "LazyLoad",
+        callback = function(event)
+          if event.data == "bufferline.nvim" then
+            -- Bufferline can set showtabline for the first time after a diff opens at startup.
+            hide_tabline(true)
+          end
+        end,
+      })
+      vim.api.nvim_create_autocmd("TabLeave", { group = group, callback = restore_tabline })
+      vim.api.nvim_create_autocmd({ "BufAdd", "TabEnter" }, {
+        group = group,
+        callback = function()
+          -- Run after Bufferline has updated the global tabline setting.
+          vim.schedule(hide_tabline)
+        end,
+      })
+    end,
     keys = {
       { "<leader>gd", "<cmd>CodeDiff<cr>", desc = "Review Git changes" },
       { "<leader>gh", "<cmd>CodeDiff history %<cr>", desc = "View current file history" },
