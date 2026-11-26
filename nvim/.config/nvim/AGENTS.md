@@ -16,6 +16,7 @@
 ## Plugin Configuration
 
 - If available, read the bundled `:help` documentation for installed plugins. Consult the official documentation for the target version when adding or upgrading plugins.
+- Use documented public APIs. If a change requires an internal or undocumented API, explain why and ask for explicit approval before using it.
 - Pin plugin branches or versions when necessary to ensure compatibility and reproducibility.
 - Declare required plugin dependencies explicitly.
 - Lazy-load plugins when it improves startup performance without compromising reliability or introducing unnecessary complexity.
