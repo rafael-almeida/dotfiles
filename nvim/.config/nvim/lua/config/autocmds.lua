@@ -20,14 +20,46 @@ autocmd("BufReadPost", {
   end,
 })
 
--- Check for external edits when returning to Neovim or leaving a terminal.
+local function check_external_changes()
+  -- Reload hooks may switch buffers/windows, which the command-line window restricts.
+  if vim.fn.getcmdwintype() == "" then
+    vim.cmd.checktime()
+  end
+end
+
+local external_changes = augroup("check_external_changes", { clear = true })
+
+-- Check immediately when returning to Neovim or leaving a terminal.
 autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
-  group = augroup("check_external_changes", { clear = true }),
-  callback = function()
-    -- Reload hooks may switch buffers/windows, which the command-line window restricts.
-    if vim.fn.getcmdwintype() == "" then
-      vim.cmd.checktime()
+  group = external_changes,
+  callback = check_external_changes,
+})
+
+local function reload_unmodified_buffers()
+  if vim.fn.getcmdwintype() ~= "" then
+    return
+  end
+
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if
+      vim.api.nvim_buf_is_loaded(buf)
+      and #vim.fn.win_findbuf(buf) > 0
+      and vim.bo[buf].buftype == ""
+      and not vim.bo[buf].modified
+      and vim.fn.getbufvar(buf, "&autoread") == 1
+    then
+      -- Check one buffer at a time to avoid prompting about unsaved edits while typing.
+      vim.cmd.checktime({ count = buf })
     end
+  end
+end
+
+-- Check once a second so files also reload while another Kitty pane has focus.
+autocmd("VimEnter", {
+  group = external_changes,
+  once = true,
+  callback = function()
+    vim.fn.timer_start(1000, reload_unmodified_buffers, { ["repeat"] = -1 })
   end,
 })
 
