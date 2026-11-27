@@ -30,7 +30,8 @@ return {
     },
   },
 
-  -- Find files and open buffers, search text across the project, and browse help or Git history.
+  -- Find files and open buffers, search text across the project, browse help or Git history, and show images in the editor.
+  -- November 2026: No commits since May 2026; watch for maintenance updates.
   {
     "folke/snacks.nvim",
     version = "2.*",
@@ -38,6 +39,8 @@ return {
     priority = 1000,                                  -- Set up after the theme and before session restoration.
     dependencies = { "nvim-tree/nvim-web-devicons" }, -- Add file type icons to search results.
     opts = {
+      -- Preview images and Mermaid diagrams on demand to avoid fetching URLs on open.
+      image = { enabled = true, doc = { enabled = false } },
       picker = {
         enabled = true,
         config = function(opts)

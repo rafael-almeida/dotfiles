@@ -1,1 +1,4 @@
 *.log
+# Personal spelling word lists (zg) and their compiled .spl files.
+# They live outside the repo with --no-folding; this guards against a folded stow.
+/spell/

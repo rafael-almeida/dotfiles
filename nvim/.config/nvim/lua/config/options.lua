@@ -22,6 +22,9 @@ opt.cursorline = true
 opt.colorcolumn = "80,120"
 opt.wrap = false
 
+-- Spelling (off by default; Markdown turns it on). Use zg to add a word and z= for suggestions.
+opt.spelllang = "en_us"
+
 -- Scrolling
 opt.scrolloff = 8
 

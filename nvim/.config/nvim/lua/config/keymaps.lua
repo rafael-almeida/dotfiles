@@ -57,6 +57,12 @@ map("n", ">", ">>", { desc = "Indent line" })
 map("x", "<", "<gv", { desc = "Unindent selection and keep it selected" })
 map("x", ">", ">gv", { desc = "Indent selection and keep it selected" })
 
+-- Toggle spell checking in the current window, for any file type.
+-- Set only the local value (like :setlocal) so the global default stays off.
+map("n", "<leader>ts", function()
+  vim.opt_local.spell = not vim.opt_local.spell:get()
+end, { desc = "Toggle spell checking" })
+
 -- Move line up and down.
 map("n", "<A-k>", "<cmd>move .-2<cr>==", { desc = "Move line up", silent = true })
 map("n", "<A-j>", "<cmd>move .+1<cr>==", { desc = "Move line down", silent = true })

@@ -53,6 +53,21 @@ return {
     },
   },
 
+  -- Render Markdown headings, lists, tables, and code blocks with styling and icons while you read.
+  {
+    "MeanderingProgrammer/render-markdown.nvim",
+    version = "8.*",
+    ft = "markdown",
+    dependencies = {
+      "nvim-treesitter/nvim-treesitter", -- Parse the Markdown structure.
+      "nvim-tree/nvim-web-devicons",     -- Supply the icons for headings and code blocks.
+    },
+    opts = {},
+    keys = {
+      { "<leader>tm", "<cmd>RenderMarkdown toggle<cr>", ft = "markdown", desc = "Toggle Markdown rendering" },
+    },
+  },
+
   -- Show the available keybindings when you pause partway through a key sequence.
   -- November 2026: No commits since October 2025; watch for maintenance updates.
   {
