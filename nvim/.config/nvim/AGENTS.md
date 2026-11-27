@@ -76,3 +76,7 @@ vim.g.undotree_WindowLayout = 4 -- Tree on the right, full-width diff below.
 - Exercise affected functionality where practical and warranted by the complexity, risk, or potential impact of the changes.
 - Avoid unnecessary or disproportionate validation efforts.
 - Rerun relevant checks after resolving issues and report material unresolved issues or validation limitations.
+
+## Git
+
+- Obtain explicit user approval for each action before staging changes, creating commits, or pushing to a remote.

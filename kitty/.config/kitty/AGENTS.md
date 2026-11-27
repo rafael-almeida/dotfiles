@@ -64,3 +64,7 @@ allow_remote_control socket-only
 - Exercise affected functionality where practical without disrupting existing terminal sessions.
 - Avoid unnecessary or disproportionate validation efforts.
 - Resolve configuration-specific issues and report material unresolved issues, validation limitations, and external issues requiring manual intervention.
+
+## Git
+
+- Obtain explicit user approval for each action before staging changes, creating commits, or pushing to a remote.
