@@ -21,14 +21,6 @@ Install the configured language servers and formatters from inside Neovim.
 
 Reopen affected files or restart Neovim once installation finishes. Mason installs TypeScript with `typescript-language-server`. Install `shellcheck` separately if you want its Bash diagnostics.
 
-### Treesitter parsers
-
-Neovim 0.12 ships the `c`, `lua`, `markdown`, and `markdown_inline` parsers used here. Install the remaining parsers for the configured filetypes from inside Neovim.
-
-```vim
-:TSInstall astro bash css go gomod gosum gowork html javascript json python svelte tsx typescript vue yaml
-```
-
 ### Feature-specific tools
 
 - UndoTree uses the system's `diff` command. Review export and the clipboard mappings use a [Neovim clipboard provider](https://neovim.io/doc/user/provider.html#clipboard), such as the built-in macOS `pbcopy` and `pbpaste` commands, `wl-clipboard` on Wayland, or `xclip` on X11.
