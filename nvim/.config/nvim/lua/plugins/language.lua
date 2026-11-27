@@ -75,8 +75,13 @@ return {
         yamlls = {},
         ts_ls = {},
         biome = {},
-        tailwindcss = {},
+        tailwindcss = {
+          filetypes = vim.tbl_filter(function(filetype)
+            return filetype ~= "markdown"
+          end, vim.lsp.config.tailwindcss.filetypes),
+        },
         bashls = {},
+        rumdl = {}, -- Lint Markdown and provide link completion, navigation, and heading symbols.
       }
 
       for server, config in pairs(servers) do

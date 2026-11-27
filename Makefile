@@ -1,4 +1,4 @@
-PACKAGES := kitty nvim
+PACKAGES := kitty nvim rumdl
 
 STOW := stow --no-folding --dir="$(CURDIR)" --target="$(HOME)"
 

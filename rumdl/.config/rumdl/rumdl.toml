@@ -1,0 +1,4 @@
+# Applies to Markdown files in projects without their own rumdl or markdownlint config.
+[global]
+# Neovim soft-wraps Markdown prose and Prettier preserves line breaks, so nothing enforces a line length.
+disable = ["MD013"]
