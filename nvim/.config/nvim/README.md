@@ -6,20 +6,10 @@ See [AGENTS.md](AGENTS.md) for project guidelines.
 
 The repository's `make brew-install` target installs the tools in the Brewfile. Use Neovim 0.12 or newer, Git 2.19 or newer for plugin installation, and `ripgrep` for the Snacks search pickers.
 
+Automatic tool installation targets macOS. On Linux ARM64, Mason reports `clangd` as unsupported and retries the install on each editor launch.
+
 - Put `go`, `python3` (with pip and venv), and `node` (with npm) on `PATH` for Mason. Mason and Treesitter also use standard command-line tools such as `curl`, `tar`, `gzip`, and `unzip`.
 - Install Tree-sitter CLI 0.26.1 or newer with your system package manager (`brew install tree-sitter-cli` on macOS). Treesitter and CodeDiff's local build both need a C compiler (`xcode-select --install` on macOS).
-
-### Mason packages
-
-Install the configured language servers and formatters from inside Neovim.
-
-```vim
-:MasonInstall bash-language-server basedpyright biome clangd gopls json-lsp lua-language-server
-:MasonInstall ruff rumdl tailwindcss-language-server typescript-language-server yaml-language-server
-:MasonInstall goimports prettier shfmt stylua
-```
-
-Reopen affected files or restart Neovim once installation finishes. Mason installs TypeScript with `typescript-language-server`. Install `shellcheck` separately if you want its Bash diagnostics.
 
 ### Feature-specific tools
 

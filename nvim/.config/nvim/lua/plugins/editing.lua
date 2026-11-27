@@ -8,7 +8,7 @@ return {
   },
 
   -- Use external language-specific formatters straight from Neovim.
-  -- Those tools must be installed separately.
+  -- Mason installs the formatter executables.
   {
     "stevearc/conform.nvim",
     event = { "BufWritePre" },

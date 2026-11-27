@@ -20,6 +20,41 @@ return {
         },
       },
     },
+    init = function()
+      -- Mason opens its window during installation, so wait for the editor UI.
+      vim.api.nvim_create_autocmd("UIEnter", {
+        once = true,
+        callback = function()
+          local packages = {
+            "bash-language-server",
+            "basedpyright",
+            "biome",
+            "clangd",
+            "gopls",
+            "json-lsp",
+            "lua-language-server",
+            "ruff",
+            "rumdl",
+            "tailwindcss-language-server",
+            "typescript-language-server",
+            "yaml-language-server",
+            "goimports",
+            "prettier",
+            "shellcheck", -- Provide lint diagnostics to the Bash language server.
+            "shfmt",
+            "stylua",
+          }
+          local registry = require("mason-registry")
+          local missing = vim.tbl_filter(function(package)
+            return not registry.is_installed(package)
+          end, packages)
+
+          if #missing > 0 then
+            vim.cmd.MasonInstall({ args = missing })
+          end
+        end,
+      })
+    end,
   },
 
   -- Suggest completions as you type, using language servers, file paths, and reusable code snippets.
