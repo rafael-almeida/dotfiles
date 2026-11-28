@@ -1,3 +1,6 @@
+local open_diff_file = "<Plug>(CodeDiffOpenFile)"
+local diff_hunk_textobject = "<Plug>(CodeDiffHunkTextobject)"
+
 return {
   -- Mark added, changed, and deleted lines beside the text and let you preview changes to the file.
   {
@@ -23,10 +26,43 @@ return {
         position = "left",
         width = 20,
         initial_focus = "explorer",
+        focus_on_select = true, -- Press Enter to move into the modified pane.
+        auto_open_on_cursor = true, -- Preview files as you move through the list.
+      },
+      keymaps = {
+        view = {
+          -- Enter on a file in the explorer focuses its diff. Press Enter again in the diff
+          -- pane to open the file for editing and close the diff.
+          --
+          -- CodeDiff checks for key conflicts during setup. Assigning Enter directly to the
+          -- open-file action (gf by default) would make CodeDiff drop the default Enter
+          -- bindings in the explorer and history. Our Enter handler calls the <Plug> alias.
+          open_in_prev_tab = { "gf", open_diff_file },
+          close_on_open_in_prev_tab = true, -- Close the diff after opening the file in the editor.
+          -- Keep ih as the hunk text object (yih yanks a hunk). Give it a <Plug> alias
+          -- that CodeDiff installs only in the original and modified buffers. The Enter
+          -- handler checks for this alias to decide when to open the file.
+          hunk_textobject = { "ih", diff_hunk_textobject },
+        },
       },
     },
     config = function(_, opts)
       require("codediff").setup(opts)
+
+      -- A diff pane and an editor tab can show the same file. Use the hunk alias
+      -- to identify diff panes - CodeDiff removes it when you leave its tab and
+      -- adds it back when you return.
+      --
+      -- CodeDiff installs diff_hunk_textobject only in the original and modified diff panes.
+      -- The explorer and history handle Enter through their own buffer-local mappings.
+      vim.keymap.set("n", "<CR>", function()
+        -- "o" searches operator-pending mappings, such as the ih part of yih.
+        local in_diff_pane = vim.fn.maparg(diff_hunk_textobject, "o") ~= ""
+        if in_diff_pane then
+          return open_diff_file
+        end
+        return "<CR>"
+      end, { expr = true, desc = "Open file from a CodeDiff pane" })
 
       local group = vim.api.nvim_create_augroup("codediff_config", { clear = true })
 
@@ -120,6 +156,7 @@ return {
   -- Annotate diffs or files with review comments and export the feedback as Markdown for a coding agent.
   {
     "georgeguimaraes/review.nvim",
+    cond = false, -- Pause Review because it interferes with CodeDiff (e.g., moves focus out of the explorer on open).
     version = "^1.12.0",
     event = "VeryLazy", -- Restore saved notes when opening files, before the first :Review command.
     cmd = "Review",
